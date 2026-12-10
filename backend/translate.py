@@ -7,15 +7,20 @@ EXPASY_TRANSLATE_URL = (
 )
 
 
+
 def clean_sequence(sequence: str) -> str:
-    sequence = "".join(sequence.split())
+    lines = sequence.splitlines()
+
     sequence = "".join(
-        line for line in sequence.splitlines()
-        if not line.startswith(">")
+        line.strip()
+        for line in lines
+        if line.strip() and not line.strip().startswith(">")
     )
-    sequence = sequence.upper().replace("U", "T")
+
+    sequence = "".join(sequence.split()).upper().replace("U", "T")
 
     allowed = set("ACGTRYSWKMBDHVN")
+
     if not sequence or any(base not in allowed for base in sequence):
         raise ValueError("Invalid nucleotide sequence.")
 
@@ -23,6 +28,7 @@ def clean_sequence(sequence: str) -> str:
         raise ValueError("Sequence exceeds 30000 bases.")
 
     return sequence
+
 
 
 def translate_dna(sequence: str):
